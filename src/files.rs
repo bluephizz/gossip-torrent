@@ -4,7 +4,10 @@ use std::{
     path::Path,
 };
 
-pub const BLOCK_SIZE: u64 = 16 * 1024; // 16KB
+pub const BLOCK_SIZE: usize = 16 * 1024; // 16KB
+pub const FILE_HASH_LENGTH: usize = 20; 
+
+pub struct FileHash(pub [u8; FILE_HASH_LENGTH]);
 
 #[derive(Debug)]
 pub struct BitwiseProgress
@@ -17,16 +20,16 @@ pub struct BitwiseProgress
 pub struct FileBlocksMetadata
 {
     pub file_size: u64,
-    pub block_size: u64,
+    pub BLOCK_SIZE: usize,
     pub blocks: u64,
 }
 
 // wont mind if this was async
 pub fn file_block_meta_generator(path: &Path) -> Result<FileBlocksMetadata, Error>
 {
-    let file_len: u64;
+    let file_size: u64;
     match fs::metadata(&path) {
-        Ok(meta) => file_len = meta.len(),
+        Ok(meta) => file_size = meta.len(),
         Err(err) => {
             eprintln!("{}", &err.to_string());
             /*
@@ -37,10 +40,10 @@ pub fn file_block_meta_generator(path: &Path) -> Result<FileBlocksMetadata, Erro
         }
     }
     
-    let blocks = file_len / BLOCK_SIZE + file_len % BLOCK_SIZE;
+    let blocks = file_size / BLOCK_SIZE as u64 + file_size % BLOCK_SIZE as u64;
     let meta = FileBlocksMetadata {
-        file_size: file_len,
-        block_size: BLOCK_SIZE,
+        file_size: file_size,
+        BLOCK_SIZE: BLOCK_SIZE,
         blocks,
     };
     return Ok(meta);
@@ -83,4 +86,9 @@ pub fn get_file_block_by_offset(path: &Path, byte_offset: u64, bit_offset: u8) -
     }
 
     return Ok(buffer);
+}
+
+pub fn lookup_file_by_hash(hash: &FileHash) -> Option<String> // location of the file
+{
+    return None;
 }
