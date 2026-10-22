@@ -4,8 +4,10 @@ use std::{
     path::Path,
 };
 
-pub const BLOCK_SIZE: usize = 16 * 1024; // 16KB
+pub const BLOCK_SIZE: usize = 16 * 1024;
 pub const FILE_HASH_LENGTH: usize = 20; 
+pub const BYTE_OFFSET_LENGTH: usize = 8;
+pub const BIT_OFFSET_LENGTH: usize = 1;
 
 pub struct FileHash(pub [u8; FILE_HASH_LENGTH]);
 
@@ -20,9 +22,11 @@ pub struct BitwiseProgress
 pub struct FileBlocksMetadata
 {
     pub file_size: u64,
-    pub BLOCK_SIZE: usize,
+    pub block_size: usize,
     pub blocks: u64,
 }
+pub const FBM_FIELD_LENGTH: usize = 8;
+pub const FBM_DATA_LENGTH: usize = 3 * FBM_FIELD_LENGTH;
 
 // wont mind if this was async
 pub fn file_block_meta_generator(path: &Path) -> Result<FileBlocksMetadata, Error>
@@ -31,7 +35,7 @@ pub fn file_block_meta_generator(path: &Path) -> Result<FileBlocksMetadata, Erro
     match fs::metadata(&path) {
         Ok(meta) => file_size = meta.len(),
         Err(err) => {
-            eprintln!("{}", &err.to_string());
+            eprintln!("Failed to generate metadata: {err}");
             /*
              * Creating a custom ErrorKind enum and implementing
              * its traits is too much work for now
@@ -43,7 +47,7 @@ pub fn file_block_meta_generator(path: &Path) -> Result<FileBlocksMetadata, Erro
     let blocks = file_size / BLOCK_SIZE as u64 + file_size % BLOCK_SIZE as u64;
     let meta = FileBlocksMetadata {
         file_size: file_size,
-        BLOCK_SIZE: BLOCK_SIZE,
+        block_size: BLOCK_SIZE,
         blocks,
     };
     return Ok(meta);
