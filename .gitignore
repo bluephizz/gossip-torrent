@@ -1,1 +1,26 @@
-/target
+# Rust / Cargo build outputs
+/target/
+**/*.rs.bk
+
+# gtor runtime state & partial downloads
+/.gtor/
+peers.dat
+registry.dat
+*.gtor.part
+
+# Simulation reports & packet captures
+/reports/
+*.pcap
+
+# Local agent / tool directories
+/.agents/
+/.gemini/
+/skills/
+
+# Editor & OS metadata
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
